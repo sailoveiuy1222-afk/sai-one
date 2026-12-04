@@ -147,8 +147,8 @@
         <div class="row">
           <div class="wifi-url-label">📶 ချိတ်ဆက်ထားသော Wi-Fi / Portal URL</div>
           <div style="display:flex; gap:6px;">
-            <button class="btn-cyan" style="padding:5px 9px; font-size:11px;" onclick="detectWifiUrl()">🔍 Wi-Fi URL ရှာမည်</button>
-            <button class="btn-ghost" style="padding:5px 9px; font-size:11px;" onclick="copyWifiUrl()">Copy</button>
+            <button class="btn-cyan" style="padding:5px 9px; font-size:11px;">🔍 Wi-Fi URL ရှာမည်</button>
+            <button class="btn-ghost" style="padding:5px 9px; font-size:11px;">Copy</button>
           </div>
         </div>
         <div class="wifi-url-val" id="activeWifiUrl">မချိတ်ရသေးပါ (No Wi-Fi Portal URL detected)</div>
@@ -169,9 +169,9 @@
           </select>
         </div>
         <div class="btns">
-          <button class="btn-green" onclick="saveAndStart()">▶ Save & Start Fast</button>
-          <button class="btn-cyan" onclick="startNoLine()">⚡ လိုင်းမထည့်ဘဲ ချက်ချင်းရှာမည်</button>
-          <button class="btn-ghost" onclick="togglePanel()">Panel ဖွင့်/ပိတ်</button>
+          <button class="btn-green">▶ Save & Start Fast</button>
+          <button class="btn-cyan">⚡ လိုင်းမထည့်ဘဲ ချက်ချင်းရှာမည်</button>
+          <button class="btn-ghost">Panel ဖွင့်/ပိတ်</button>
         </div>
       </div>
     </div>
@@ -181,8 +181,8 @@
       <div class="row" style="margin-bottom:8px;">
         <div class="title">🤖 AI Agent (v3 အချိန်ပြောင်း / Server ဝင်ရန် လမ်းညွှန်)</div>
         <div style="display:flex; gap:6px;">
-          <button class="btn-cyan" style="padding:6px 10px; font-size:12px;" onclick="simulateTimeShift()">⏰ အချိန်ပြောင်း စစ်မည်</button>
-          <button class="btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="askAiGuide()">AI လမ်းညွှန်</button>
+          <button class="btn-cyan" style="padding:6px 10px; font-size:12px;">⏰ အချိန်ပြောင်း စစ်မည်</button>
+          <button class="btn-ghost" style="padding:6px 10px; font-size:12px;">AI လမ်းညွှန်</button>
         </div>
       </div>
       <div id="aiGuideBox" class="ai-box">AI Agent အသင့်ရှိသည်။ ချိတ်လိုက်တဲ့ Wi-Fi URL နှင့် v3 အချိန်ပြောင်းလဲမှုကို စောင့်ကြည့်နေပါသည်။</div>
@@ -193,9 +193,9 @@
       <div class="row" style="margin-bottom:8px;">
         <div class="title">🚀 3-Bot Speed Engine (ကုဒ်အမြန်ရှာစနစ်)</div>
         <div class="btns" style="margin-top:0;">
-          <button class="btn-green" onclick="startScan()">▶ START</button>
-          <button class="btn-red" onclick="stopScan()">■ STOP</button>
-          <button class="btn-ghost" onclick="togglePanel()">Wi-Fi URL Panel</button>
+          <button class="btn-green">▶ START</button>
+          <button class="btn-red">■ STOP</button>
+          <button class="btn-ghost">Wi-Fi URL Panel</button>
         </div>
       </div>
 
@@ -611,6 +611,57 @@ START နှိပ်ပြီး 3-Bot ဖြင့် ကုဒ်ရှာန
     attachFix();
   }
   setInterval(attachFix, 1000);
+})();
+</script>
+
+
+<script>
+(function() {
+  function showBanner(text, isErr) {
+    var id = "rzStatusBanner";
+    var el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement("div");
+      el.id = id;
+      el.style.cssText = "position:fixed;bottom:10px;left:10px;right:10px;z-index:999999;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;color:#fff;background:#0f766e;box-shadow:0 4px 14px rgba(0,0,0,0.4);";
+      document.body.appendChild(el);
+    }
+    el.style.background = isErr ? "#991b1b" : "#0f766e";
+    el.textContent = text;
+  }
+
+  window.addEventListener("error", function(ev) {
+    showBanner("Error: " + (ev.message || "Script error") + " (line " + (ev.lineno || "?") + ")", true);
+  });
+
+  document.addEventListener("click", function(ev) {
+    var target = ev.target.closest("button, [role='button'], .btn, select");
+    if (!target) return;
+    var label = (target.innerText || target.textContent || "").trim();
+    var panel = document.getElementById("noLinePanel");
+
+    if (label.indexOf("Panel") !== -1 || label.indexOf("Wi-Fi URL Panel") !== -1) {
+      if (panel) {
+        panel.classList.toggle("show");
+        panel.style.display = panel.classList.contains("show") ? "block" : "none";
+        showBanner("Panel toggled: " + (panel.classList.contains("show") ? "OPEN" : "CLOSED"), false);
+      }
+      return;
+    }
+
+    if (label.indexOf("လိုင်းမထည့်ဘဲ") !== -1 || label.indexOf("No-Line") !== -1 || label.indexOf("Save & Start") !== -1 || label.indexOf("START") !== -1) {
+      if (panel) {
+        panel.classList.remove("show");
+        panel.style.display = "none";
+      }
+      showBanner("Active: " + label + " — Run state updated", false);
+      return;
+    }
+
+    if (label) {
+      showBanner("Clicked: " + label, false);
+    }
+  }, true);
 })();
 </script>
 

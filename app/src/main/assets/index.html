@@ -806,5 +806,58 @@ START နှိပ်ပြီး 3-Bot ဖြင့် ကုဒ်ရှာန
 })();
 </script>
 
+
+<script>
+(function() {
+  function getLen() {
+    var selects = document.querySelectorAll("select");
+    for (var i = 0; i < selects.length; i++) {
+      var s = selects[i];
+      var txt = (s.options[s.selectedIndex]?.text || s.value || "").trim();
+      var m = txt.match(/\b(6|7|8|9|10|11)\b/);
+      if (m) return parseInt(m[1], 10);
+    }
+    return 6;
+  }
+
+  function getPool() {
+    var selects = document.querySelectorAll("select");
+    for (var i = 0; i < selects.length; i++) {
+      var s = selects[i];
+      var txt = (s.options[s.selectedIndex]?.text || s.value || "").trim();
+      if (txt.indexOf("MIX ALL") !== -1) return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+      if (txt.indexOf("MIX") !== -1) return "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      if (txt.indexOf("ALPHA") !== -1 && txt.indexOf("alpha") === -1) return "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      if (txt.indexOf("alpha") !== -1) return "abcdefghijklmnopqrstuvwxyz";
+      if (txt.indexOf("NUM") !== -1) return "0123456789";
+    }
+    return "0123456789";
+  }
+
+  function makeCleanCode() {
+    var len = getLen();
+    var pool = getPool();
+    var res = "";
+    for (var i = 0; i < len; i++) {
+      res += pool.charAt(Math.floor(Math.random() * pool.length));
+    }
+    return res;
+  }
+
+  // Override any old tick function if present
+  window.tick = function() {
+    var cur = document.getElementById("rzCurrent");
+    if (cur) cur.textContent = makeCleanCode();
+  };
+
+  setInterval(function() {
+    var cur = document.getElementById("rzCurrent");
+    if (cur && cur.textContent && cur.textContent.trim() !== "-") {
+      cur.textContent = makeCleanCode();
+    }
+  }, 150);
+})();
+</script>
+
 </body>
 </html>

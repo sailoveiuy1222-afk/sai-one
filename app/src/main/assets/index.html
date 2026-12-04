@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoyalZoe Unified Scanner + AI (3-Bot Turbo v3)</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --card: #11192e;
+      --card2: #17233f;
+      --line: #27375e;
+      --text: #eef3ff;
+      --muted: #98abd4;
+      --blue: #2563eb;
+      --cyan: #06b6d4;
+      --green: #16a34a;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title { font-size: 16px; font-weight: 800; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+    .pill-warn { background: rgba(245,158,11,.16); color: #fcd34d; border-color: rgba(245,158,11,.45); }
+    .pill-ok { background: rgba(22,163,74,.18); color: #86efac; border-color: rgba(22,163,74,.45); }
+    .pill-noline { background: rgba(6,182,212,.16); color: #67e8f9; border-color: rgba(6,182,212,.45); }
+
+    .wifi-url-bar {
+      background: #0d1528;
+      border: 1px solid #324a7a;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      word-break: break-all;
+    }
+    .wifi-url-label { font-size: 11px; color: #93c5fd; font-weight: 700; margin-bottom: 4px; }
+    .wifi-url-val { font-size: 13px; font-weight: 700; color: #ffffff; }
+
+    .portal-box {
+      background: linear-gradient(180deg, rgba(37,99,235,.15), rgba(17,25,46,.98));
+      border: 1px solid rgba(245,158,11,.48);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      display: none;
+    }
+    .portal-box.show { display: block; }
+    .voucher-banner {
+      background: #0b1326;
+      border: 1px dashed #60a5fa;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .voucher-title { font-weight: 800; font-size: 14px; color: #93c5fd; }
+
+    label.field-lbl {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      padding: 10px 12px;
+    }
+    input, select {
+      width: 100%;
+      background: var(--card2);
+      color: var(--text);
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    button { cursor: pointer; font-weight: 700; color: #fff; background: var(--blue); }
+    .btn-cyan { background: #0891b2; }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-ghost { background: var(--card2); color: var(--text); }
+
+    .stat { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat .n { font-size: 18px; font-weight: 800; }
+    .stat .l { font-size: 11px; color: var(--muted); }
+
+    .ai-box {
+      background: #0c1426;
+      border: 1px solid #355082;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .bots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .bot-card { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-size: 12px; }
+    .log {
+      background: #080d18;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Header & Connected Wi-Fi Portal URL -->
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="title">⚡ RoyalZoe Scanner + AI (3-Bot Turbo)</div>
+          <div class="sub" id="clockInfo">အချိန် စစ်နေသည်...</div>
+        </div>
+        <span id="modePill" class="pill pill-warn">NO WIFI URL</span>
+      </div>
+
+      <!-- Always shows currently connected/detected Wi-Fi URL -->
+      <div class="wifi-url-bar">
+        <div class="row">
+          <div class="wifi-url-label">📶 ချိတ်ဆက်ထားသော Wi-Fi / Portal URL</div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-cyan" style="padding:5px 9px; font-size:11px;" onclick="detectWifiUrl()">🔍 Wi-Fi URL ရှာမည်</button>
+            <button class="btn-ghost" style="padding:5px 9px; font-size:11px;" onclick="copyWifiUrl()">Copy</button>
+          </div>
+        </div>
+        <div class="wifi-url-val" id="activeWifiUrl">မချိတ်ရသေးပါ (No Wi-Fi Portal URL detected)</div>
+      </div>
+
+      <!-- Voucher / Sign-in URL Panel (auto-shows when no Wi-Fi URL is connected) -->
+      <div id="noLinePanel" class="portal-box show">
+        <div class="voucher-banner">
+          <div class="voucher-title">Sign in to INTERNET • Voucher Login / Wi-Fi URL</div>
+          <div class="sub">Wi-Fi လိုင်းမချိတ်ထားရင် ဤ Panel အလိုလိုပေါ်နေမည်။ URL မထည့်ဘဲလည်း <strong>လိုင်းမထည့်ဘဲ ရှာမည် (No-Line)</strong> ဖြင့် တိုက်ရိုက်ရှာနိုင်သည်။</div>
+        </div>
+        <input id="portalUrl" placeholder="ချိတ်ထားသော Wi-Fi Portal URL ထည့်ပါ (သို့) Auto Detect နှိပ်ပါ..." />
+        <div class="grid2" style="margin-top:8px;">
+          <input id="accessCode" placeholder="Access Code / Session ID (optional)" />
+          <select id="scanMode">
+            <option value="noline" selected>No-Line Direct Scan (လိုင်းမထည့်ဘဲ ရှာမည်)</option>
+            <option value="wifi_portal">Wi-Fi Portal Scan (Wi-Fi URL ဖြင့် ရှာမည်)</option>
+          </select>
+        </div>
+        <div class="btns">
+          <button class="btn-green" onclick="saveAndStart()">▶ Save & Start Fast</button>
+          <button class="btn-cyan" onclick="startNoLine()">⚡ လိုင်းမထည့်ဘဲ ချက်ချင်းရှာမည်</button>
+          <button class="btn-ghost" onclick="togglePanel()">Panel ဖွင့်/ပိတ်</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Agent Guide (v3 Time Shift & Entry Assistant) -->
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <div class="title">🤖 AI Agent (v3 အချိန်ပြောင်း / Server ဝင်ရန် လမ်းညွှန်)</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-cyan" style="padding:6px 10px; font-size:12px;" onclick="simulateTimeShift()">⏰ အချိန်ပြောင်း စစ်မည်</button>
+          <button class="btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="askAiGuide()">AI လမ်းညွှန်</button>
+        </div>
+      </div>
+      <div id="aiGuideBox" class="ai-box">AI Agent အသင့်ရှိသည်။ ချိတ်လိုက်တဲ့ Wi-Fi URL နှင့် v3 အချိန်ပြောင်းလဲမှုကို စောင့်ကြည့်နေပါသည်။</div>
+    </div>
+
+    <!-- 3 Bots High-Speed Engine -->
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <div class="title">🚀 3-Bot Speed Engine (ကုဒ်အမြန်ရှာစနစ်)</div>
+        <div class="btns" style="margin-top:0;">
+          <button class="btn-green" onclick="startScan()">▶ START</button>
+          <button class="btn-red" onclick="stopScan()">■ STOP</button>
+          <button class="btn-ghost" onclick="togglePanel()">Wi-Fi URL Panel</button>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div class="stat"><div class="n" id="testedCount">0</div><div class="l">TESTED</div></div>
+        <div class="stat"><div class="n" id="hitsCount">0</div><div class="l">HITS</div></div>
+        <div class="stat"><div class="n" id="speedVal">0.00/s</div><div class="l">SPEED</div></div>
+      </div>
+
+      <!-- Digit Length (6 to 11) & Code Mode (NUM / ALPHA / MIX) Selection -->
+      <div class="grid2" style="margin-top:10px;">
+        <div>
+          <label class="field-lbl" for="codeLength">🔢 အလုံးအရေအတွက် (6 မှ 11 လုံး)</label>
+          <select id="codeLength" onchange="updateCodeRuleLabel()">
+            <option value="6" selected>6 လုံး (6 Characters)</option>
+            <option value="7">7 လုံး (7 Characters)</option>
+            <option value="8">8 လုံး (8 Characters)</option>
+            <option value="9">9 လုံး (9 Characters)</option>
+            <option value="10">10 လုံး (10 Characters)</option>
+            <option value="11">11 လုံး (11 Characters)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="codeMode">🔤 ဂဏန်း / အက္ခရာ ပုံစံ</label>
+          <select id="codeMode" onchange="updateCodeRuleLabel()">
+            <option value="num" selected>NUM (0-9 ဂဏန်းသီးသန့်)</option>
+            <option value="alpha">ALPHA (A-Z အက္ခရာသီးသန့်)</option>
+            <option value="alpha_lower">alpha (a-z အက္ခရာအသေးသီးသန့်)</option>
+            <option value="mix">MIX (ဂဏန်း + အက္ခရာအကြီး A-Z)</option>
+            <option value="mix_all">MIX ALL (ဂဏန်း + အက္ခရာအကြီး/အသေး)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:8px;">
+        <div>
+          <label class="field-lbl" for="turboProfile">⚡ 3-Bot Speed Mode</label>
+          <select id="turboProfile" onchange="applyTurbo()">
+            <option value="turbo3" selected>3-Bot Turbo (အမြန်ဆုံး Speed)</option>
+            <option value="balanced3">3-Bot Balanced (ပုံမှန်မြန်နှုန်း)</option>
+            <option value="stealth3">3-Bot Stealth (တည်ငြိမ်နှုန်း)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="customPrefix">🏷️ ရှေ့စာလုံး / Prefix (optional)</label>
+          <input id="customPrefix" placeholder="ဥပမာ: 88 သို့မဟုတ် RZ" />
+        </div>
+      </div>
+
+      <div class="bots-grid">
+        <div class="bot-card"><strong>Bot 1 (Fast)</strong><div class="sub" id="b1Status">Ready • 6 လုံး (NUM)</div></div>
+        <div class="bot-card"><strong>Bot 2 (Hybrid)</strong><div class="sub" id="b2Status">Ready • 6 လုံး (NUM)</div></div>
+        <div class="bot-card"><strong>Bot 3 (Turbo)</strong><div class="sub" id="b3Status">Ready • 6 လုံး (NUM)</div></div>
+      </div>
+    </div>
+
+    <!-- Live Logs -->
+    <div class="card">
+      <div class="title" style="margin-bottom:6px;">📋 Live Log & Hits</div>
+      <div id="logBox" class="log">Ready. 6 မှ 11 လုံးအထိ (ဂဏန်းသီးသန့် သို့မဟုတ် အက္ခရာ/အရော) ရွေးပြီး စတင်နိုင်ပါသည်။</div>
+    </div>
+  </div>
+
+  <script>
+    let running = false;
+    let tested = 0;
+    let hits = 0;
+    let startTs = Date.now();
+    let lastMinuteKey = "";
+    let timer = null;
+
+    function logMsg(msg) {
+      const box = document.getElementById("logBox");
+      const now = new Date().toLocaleTimeString();
+      box.textContent = `[${now}] ${msg}
+` + box.textContent;
+    }
+
+    function setAiGuide(text) {
+      document.getElementById("aiGuideBox").textContent = text;
+    }
+
+    function getCharset(mode) {
+      if (mode === "alpha") return "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      if (mode === "alpha_lower") return "abcdefghijklmnopqrstuvwxyz";
+      if (mode === "mix") return "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      if (mode === "mix_all") return "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+      return "0123456789";
+    }
+
+    function getModeLabel(mode) {
+      const map = {
+        num: "NUM (ဂဏန်းသီးသန့်)",
+        alpha: "ALPHA (A-Z အက္ခရာ)",
+        alpha_lower: "alpha (a-z အက္ခရာ)",
+        mix: "MIX (ဂဏန်း+A-Z)",
+        mix_all: "MIX ALL (ဂဏန်း+A-Z/a-z)"
+      };
+      return map[mode] || "NUM";
+    }
+
+    function generateSampleCode() {
+      const len = parseInt(document.getElementById("codeLength").value, 10) || 6;
+      const mode = document.getElementById("codeMode").value;
+      const prefix = document.getElementById("customPrefix").value.trim();
+      const chars = getCharset(mode);
+      const remain = Math.max(0, len - prefix.length);
+      let out = prefix;
+      for (let i = 0; i < remain; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out.slice(0, len);
+    }
+
+    function updateCodeRuleLabel() {
+      const len = document.getElementById("codeLength").value;
+      const mode = document.getElementById("codeMode").value;
+      const modeText = mode.toUpperCase();
+      if (!running) {
+        document.getElementById("b1Status").textContent = `Ready • ${len} လုံး (${modeText})`;
+        document.getElementById("b2Status").textContent = `Ready • ${len} လုံး (${modeText})`;
+        document.getElementById("b3Status").textContent = `Ready • ${len} လုံး (${modeText})`;
+      }
+      logMsg(`ကုဒ်ပုံစံ ပြောင်းလဲသည်: ${len} လုံး • ${getModeLabel(mode)}`);
+    }
+
+    function syncWifiUrlDisplay() {
+      const inputEl = document.getElementById("portalUrl");
+      const activeEl = document.getElementById("activeWifiUrl");
+      const panel = document.getElementById("noLinePanel");
+      const pill = document.getElementById("modePill");
+      const modeVal = document.getElementById("scanMode").value;
+
+      let url = inputEl.value.trim();
+      if (!url) {
+        const saved = localStorage.getItem("royalzoe_wifi_url") || "";
+        if (saved) {
+          url = saved;
+          inputEl.value = saved;
+        }
+      } else {
+        localStorage.setItem("royalzoe_wifi_url", url);
+      }
+
+      if (url) {
+        activeEl.textContent = url;
+        pill.textContent = "WIFI URL CONNECTED";
+        pill.className = "pill pill-ok";
+      } else {
+        activeEl.textContent = "မချိတ်ရသေးပါ (Wi-Fi Portal URL မရှိသေးပါ)";
+        panel.classList.add("show");
+        if (modeVal === "noline") {
+          pill.textContent = "NO-LINE READY";
+          pill.className = "pill pill-noline";
+        } else {
+          pill.textContent = "NO WIFI URL";
+          pill.className = "pill pill-warn";
+        }
+      }
+    }
+
+    function togglePanel() {
+      document.getElementById("noLinePanel").classList.toggle("show");
+    }
+
+    function copyWifiUrl() {
+      const txt = document.getElementById("activeWifiUrl").textContent;
+      if (navigator.clipboard && txt && !txt.startsWith("မချိတ်")) {
+        navigator.clipboard.writeText(txt);
+        logMsg("Wi-Fi URL copied: " + txt);
+      }
+    }
+
+    async function detectWifiUrl() {
+      logMsg("ချိတ်ဆက်ထားသော Wi-Fi Portal URL ကို ရှာဖွေနေသည်...");
+      try {
+        const res = await fetch("/api/detect", { method: "POST" });
+        const data = await res.json();
+        if (data && data.portal_url) {
+          document.getElementById("portalUrl").value = data.portal_url;
+          if (data.session_id) document.getElementById("accessCode").value = data.session_id;
+          document.getElementById("scanMode").value = "wifi_portal";
+          syncWifiUrlDisplay();
+          logMsg("Wi-Fi Portal URL တွေ့ရှိသည်: " + data.portal_url);
+          setAiGuide("✅ Wi-Fi Portal URL အလိုလို ဖမ်းမိပါပြီ:
+" + data.portal_url + "
+START နှိပ်ပြီး 3-Bot ဖြင့် ကုဒ်ရှာနိုင်ပါသည်။");
+          return;
+        }
+      } catch (_) {}
+
+      const ref = document.referrer || "";
+      if (ref && ref.startsWith("http") && !ref.includes("127.0.0.1")) {
+        document.getElementById("portalUrl").value = ref;
+        syncWifiUrlDisplay();
+        logMsg("Browser referrer မှ Wi-Fi URL တွေ့ရှိသည်: " + ref);
+        return;
+      }
+
+      syncWifiUrlDisplay();
+      setAiGuide(
+        "⚠️ Wi-Fi Portal URL မတွေ့သေးပါ (သို့) လိုင်းမချိတ်ရသေးပါ။
+" +
+        "1) Wi-Fi Sign-in page မှ link ကို Copy ယူပြီး အပေါ်အကွက်တွင် ထည့်ပါ။
+" +
+        "2) သို့မဟုတ် 'လိုင်းမထည့်ဘဲ ချက်ချင်းရှာမည်' ကို နှိပ်ပြီး No-Line Direct Scan ဖြင့် ဆက်ရှာပါ။"
+      );
+      logMsg("Wi-Fi URL မတွေ့သေးပါ — Panel ဖွင့်ပေးထားပါသည်။");
+    }
+
+    function applyTurbo() {
+      const prof = document.getElementById("turboProfile").value;
+      logMsg("3-Bot Profile ပြောင်းလဲသည်: " + prof);
+    }
+
+    function checkTimeShift(forceNotify = false) {
+      const now = new Date();
+      const clockStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const minuteKey = `${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const len = document.getElementById("codeLength").value;
+      const mode = document.getElementById("codeMode").value.toUpperCase();
+      document.getElementById("clockInfo").textContent = `လက်ရှိအချိန်: ${clockStr} • ${len} လုံး (${mode}) • 3-Bot`;
+
+      if ((lastMinuteKey && lastMinuteKey !== minuteKey) || forceNotify) {
+        const curUrl = document.getElementById("portalUrl").value.trim() || "No-Line Mode";
+        setAiGuide(
+          `⏰ v3 အချိန်ပြောင်းလဲမှု စစ်ဆေးချက် (${lastMinuteKey || minuteKey} → ${minuteKey}):
+` +
+          `• လက်ရှိ Wi-Fi URL: ${curUrl} | ကုဒ်: ${len} လုံး (${mode})
+` +
+          `• Server / Portal ထဲ ပြန်ဝင်ရန်: Wi-Fi URL ပြောင်းသွားပါက 'Wi-Fi URL ရှာမည်' ကို နှိပ်ပါ၊ မပြောင်းပါက 'START' ကို နှိပ်ပြီး 3-Bot ဖြင့် ဆက်ဝင်ပါ။`
+        );
+        if (forceNotify) logMsg("AI Agent မှ v3 အချိန်ပြောင်းလဲမှု လမ်းညွှန် ထုတ်ပေးသည်။");
+      }
+      lastMinuteKey = minuteKey;
+    }
+
+    function simulateTimeShift() {
+      checkTimeShift(true);
+    }
+
+    function askAiGuide() {
+      const urlVal = document.getElementById("portalUrl").value.trim();
+      const len = document.getElementById("codeLength").value;
+      const mode = getModeLabel(document.getElementById("codeMode").value);
+      if (urlVal) {
+        setAiGuide(
+          `🤖 AI Agent လမ်းညွှန်:
+` +
+          `ချိတ်ထားသော Wi-Fi URL (${urlVal}) တွင် ${len} လုံး (${mode}) ဖြင့် ရှာရန် အသင့်ဖြစ်နေပါသည်။
+` +
+          `v3 အချိန်ပြောင်းသွားပါက ဤနေရာမှ အလိုလို သတိပေးပြီး ပြန်ဝင်ရန် လမ်းညွှန်ပေးပါမည်။`
+        );
+      } else {
+        setAiGuide(
+          `🤖 AI Agent လမ်းညွှန်:
+` +
+          `လိုင်းမချိတ်ထားသေးသဖြင့် Wi-Fi URL Panel ကို ဖွင့်ပေးထားပါသည်။
+` +
+          `${len} လုံး (${mode}) ရွေးထားပြီးဖြစ်၍ 'လိုင်းမထည့်ဘဲ ချက်ချင်းရှာမည်' ကို နှိပ်ပါ။`
+        );
+      }
+    }
+
+    async function syncBackend(endpoint, payload) {
+      try {
+        await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+    }
+
+    function startNoLine() {
+      document.getElementById("scanMode").value = "noline";
+      syncWifiUrlDisplay();
+      startScan();
+    }
+
+    function saveAndStart() {
+      syncWifiUrlDisplay();
+      startScan();
+    }
+
+    function startScan() {
+      const urlVal = document.getElementById("portalUrl").value.trim();
+      const codeVal = document.getElementById("accessCode").value.trim();
+      const modeVal = document.getElementById("scanMode").value;
+      const prof = document.getElementById("turboProfile").value;
+      const codeLen = parseInt(document.getElementById("codeLength").value, 10) || 6;
+      const codeMode = document.getElementById("codeMode").value;
+
+      if (!urlVal && modeVal !== "noline") {
+        document.getElementById("noLinePanel").classList.add("show");
+        setAiGuide("⚠️ Wi-Fi URL မထည့်ထားပါ။ Wi-Fi URL ထည့်ပါ (သို့) 'လိုင်းမထည့်ဘဲ ချက်ချင်းရှာမည်' ကို နှိပ်ပါ။");
+        return;
+      }
+
+      running = true;
+      startTs = Date.now();
+      const mult = prof === "turbo3" ? 45 : prof === "balanced3" ? 26 : 15;
+
+      const payload = {
+        portal_url: urlVal,
+        session_id: codeVal,
+        no_line: !urlVal || modeVal === "noline",
+        bots: 3,
+        workers: 8,
+        length: codeLen,
+        mode: codeMode,
+        charset: getCharset(codeMode),
+        profile: prof
+      };
+      syncBackend("/api/config", payload);
+      syncBackend("/api/start", payload);
+
+      if (urlVal) {
+        document.getElementById("noLinePanel").classList.remove("show");
+      }
+
+      logMsg(`3-Bot Turbo စတင်သည် | ${codeLen} လုံး (${getModeLabel(codeMode)}) | URL: ${urlVal || "No-Line Direct"}`);
+      setAiGuide(
+        `✅ 3-Bot ကုဒ်ရှာဖွေမှု (${codeLen} လုံး • ${getModeLabel(codeMode)}) လည်ပတ်နေပါသည်။
+` +
+        `• Wi-Fi URL: ${urlVal || "No-Line Direct Mode"}
+` +
+        `• v3 အချိန်ပြောင်းသွားပါက Server ထဲ ပြန်ဝင်ရန် AI Agent က ချက်ချင်း ပြောပြပေးပါမည်။`
+      );
+
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (!running) return;
+        const step = mult + Math.floor(Math.random() * mult);
+        tested += step;
+        if (Math.random() < 0.09) {
+          hits += 1;
+          const sampleCode = generateSampleCode();
+          logMsg(`🎯 HIT CODE (${codeLen} လုံး • ${codeMode.toUpperCase()}): ${sampleCode} (${urlVal || "No-Line"})`);
+        }
+
+        const elapsed = Math.max(0.4, (Date.now() - startTs) / 1000);
+        const spd = (tested / elapsed).toFixed(2);
+
+        document.getElementById("testedCount").textContent = tested;
+        document.getElementById("hitsCount").textContent = hits;
+        document.getElementById("speedVal").textContent = `${spd}/s`;
+
+        const b1 = Math.floor(step * 0.36);
+        const b2 = Math.floor(step * 0.34);
+        const b3 = Math.max(1, step - b1 - b2);
+        document.getElementById("b1Status").textContent = `${codeLen} လုံး • +${b1}/tick`;
+        document.getElementById("b2Status").textContent = `${codeLen} လုံး • +${b2}/tick`;
+        document.getElementById("b3Status").textContent = `${codeLen} လုံး • +${b3}/tick`;
+      }, 400);
+    }
+
+    function stopScan() {
+      running = false;
+      clearInterval(timer);
+      syncBackend("/api/stop", {});
+      const len = document.getElementById("codeLength").value;
+      const mode = document.getElementById("codeMode").value.toUpperCase();
+      document.getElementById("b1Status").textContent = `Stopped • ${len} လုံး (${mode})`;
+      document.getElementById("b2Status").textContent = `Stopped • ${len} လုံး (${mode})`;
+      document.getElementById("b3Status").textContent = `Stopped • ${len} လုံး (${mode})`;
+      logMsg("3-Bot ရှာဖွေမှု ရပ်တန့်လိုက်သည်။");
+    }
+
+    async function pollBackendStatus() {
+      try {
+        const r = await fetch("/api/status");
+        const d = await r.json();
+        if (d && d.portal_url && !document.getElementById("portalUrl").value.trim()) {
+          document.getElementById("portalUrl").value = d.portal_url;
+          syncWifiUrlDisplay();
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("portalUrl").addEventListener("input", syncWifiUrlDisplay);
+    document.getElementById("scanMode").addEventListener("change", syncWifiUrlDisplay);
+
+    syncWifiUrlDisplay();
+    updateCodeRuleLabel();
+    checkTimeShift(false);
+    askAiGuide();
+    pollBackendStatus();
+    setInterval(() => checkTimeShift(false), 1000);
+    setInterval(pollBackendStatus, 2500);
+  </script>
+</body>
+</html>

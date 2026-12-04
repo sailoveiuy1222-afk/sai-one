@@ -18,10 +18,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Android SDK packages & Gradle
+      - name: Install Android SDK & Gradle 8.7, then build APK
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y gradle unzip wget
+          sudo apt-get install -y unzip wget
+          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip -O /tmp/gradle.zip
+          sudo mkdir -p /opt/gradle
+          sudo unzip -q /tmp/gradle.zip -d /opt/gradle
+          GRADLE_BIN="/opt/gradle/gradle-8.7/bin/gradle"
+          "$GRADLE_BIN" --version
           export ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}
           export ANDROID_HOME=$ANDROID_SDK_ROOT
           mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
@@ -33,7 +38,7 @@ jobs:
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
-          gradle assembleDebug --no-daemon --stacktrace
+          "$GRADLE_BIN" assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

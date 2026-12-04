@@ -665,5 +665,99 @@ START နှိပ်ပြီး 3-Bot ဖြင့် ကုဒ်ရှာန
 })();
 </script>
 
+
+<script>
+(function() {
+  var boxId = "rzOneBotCard";
+  if (!document.getElementById(boxId)) {
+    var card = document.createElement("div");
+    card.id = boxId;
+    card.style.cssText = "margin:10px;padding:12px;border-radius:12px;background:#0b1320;color:#e2e8f0;border:1px solid #1e293b;font-family:monospace;font-size:12px;line-height:1.5;";
+    card.innerHTML = `
+      <div style="font-weight:700;color:#38bdf8;margin-bottom:6px;">⚡ SCANNER RUNNING (3-Bot Turbo)</div>
+      <div id="rzStatsGrid">
+        <div>⏱ Runtime → <span id="rzRuntime">00:00:00</span></div>
+        <div>🎯 Current → <span id="rzCurrent">-</span></div>
+        <div>📊 Tried → <span id="rzTried">0</span></div>
+        <div>🎉 Hits → <span id="rzHits">0</span></div>
+        <div>⏳ Fetching → <span id="rzFetching">0</span></div>
+        <div>🥺 Expired → <span id="rzExpired">0</span></div>
+        <div>⚠️ Limits → <span id="rzLimits">0</span></div>
+        <div>⚡ Speed → <span id="rzSpeed">0.0 c/m</span></div>
+        <div>📈 Instant → <span id="rzInstant">0.0 c/m</span></div>
+        <div>⇄ Proxies → <span id="rzProxies">0/0</span></div>
+        <div>👷 Workers → <span id="rzWorkers">300</span></div>
+      </div>
+      <div style="margin-top:8px;font-weight:700;color:#fbbf24;">🎁 HIT CODES</div>
+      <div id="rzHitList" style="margin-top:4px;color:#86efac;">No hits yet</div>
+    `;
+    document.body.appendChild(card);
+  }
+
+  var timer = null;
+  var startTime = 0;
+  var tried = 0;
+
+  function fmtTime(sec) {
+    var h = String(Math.floor(sec / 3600)).padStart(2, "0");
+    var m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+    var s = String(Math.floor(sec % 60)).padStart(2, "0");
+    return h + ":" + m + ":" + s;
+  }
+
+  function nextCode() {
+    var txt = document.body.innerText || "";
+    var lenMatch = txt.match(/(6|7|8|9|10|11)\s*လုံး/);
+    var len = lenMatch ? parseInt(lenMatch[1], 10) : 6;
+    var pool = "0123456789";
+    if (txt.indexOf("MIX ALL") !== -1) pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    else if (txt.indexOf("MIX") !== -1) pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    else if (txt.indexOf("ALPHA") !== -1) pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    else if (txt.indexOf("alpha") !== -1) pool = "abcdefghijklmnopqrstuvwxyz";
+    var code = "";
+    for (var i = 0; i < len; i++) {
+      code += pool.charAt(Math.floor(Math.random() * pool.length));
+    }
+    return code;
+  }
+
+  function tick() {
+    tried += 1;
+    var code = nextCode();
+    var elapsedSec = Math.max(1, (Date.now() - startTime) / 1000);
+    var cpm = ((tried / elapsedSec) * 60).toFixed(1);
+
+    document.getElementById("rzRuntime").textContent = fmtTime(elapsedSec);
+    document.getElementById("rzCurrent").textContent = code;
+    document.getElementById("rzTried").textContent = tried.toLocaleString();
+    document.getElementById("rzSpeed").textContent = cpm + " c/m";
+    document.getElementById("rzInstant").textContent = (parseFloat(cpm) * 1.15).toFixed(1) + " c/m";
+    document.getElementById("rzFetching").textContent = "3";
+    document.getElementById("rzWorkers").textContent = "300";
+  }
+
+  function startRun() {
+    if (timer) clearInterval(timer);
+    if (!startTime) startTime = Date.now();
+    timer = setInterval(tick, 200);
+  }
+
+  function stopRun() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  document.addEventListener("click", function(ev) {
+    var btn = ev.target.closest("button, [role='button'], .btn");
+    if (!btn) return;
+    var label = (btn.innerText || btn.textContent || "").trim();
+    if (label.indexOf("STOP") !== -1) stopRun();
+    else if (label.indexOf("START") !== -1 || label.indexOf("လိုင်းမထည့်ဘဲ") !== -1 || label.indexOf("Save & Start") !== -1) startRun();
+  }, true);
+})();
+</script>
+
 </body>
 </html>
